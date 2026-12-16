@@ -1,10 +1,10 @@
-# Tag Speech Therapy Clinic website
+# Tag Child Development Center website
 
 A responsive, dependency-free clinic website. Preview it locally or publish its static files to a web host.
 
-The site includes the TAG page (`clinic-profile.html`), a services overview (`services.html`), and dedicated pages for Speech Therapy, Oral Placement Therapy (OPT), Occupational Therapy, non-ABA Behavior Therapy, and Special Education. Service suitability and details can be discussed with the clinic. The home page also includes an accessible keyboard-operable speech topic guide, an overview of typical first steps, and a WhatsApp inquiry flow.
+The site includes the TAG page (`clinic-profile.html`), a services overview (`services.html`), and dedicated pages for Speech Therapy, Oral Placement Therapy (OPT), Occupational Therapy, non-ABA Behavior Therapy, and Special Education. Service suitability and details can be discussed with the clinic. The home page also includes an accessible keyboard-operable speech topic guide, an illustrative photo gallery with a keyboard-accessible lightbox, an overview of typical first steps, and a WhatsApp inquiry flow.
 
-The visual palette follows the supplied logo artwork: teal `#03585f`, coral `#e2ada9`, and warm white `#fffefa`.
+The child-centered visual theme pairs the supplied teal logo with warm ivory, sky blue, sunshine yellow, mint, and soft coral. Fredoka headings and Nunito body text complement local illustrative photos in softly layered backgrounds and service cards, while the home page highlights communication, everyday skills, confidence, and learning as parts of children's development.
 
 ## Services carousels
 
@@ -14,7 +14,7 @@ The shared interval is set with `data-autoplay-interval` on each carousel in `in
 
 ## Service photos
 
-The service photos are illustrative stock images, not photos of this clinic or its clients. Local copies are used so the pages do not need to fetch images from a third-party host at runtime. Photos are used under the [Unsplash License](https://unsplash.com/license) and [Pexels License](https://www.pexels.com/license/):
+The service photos and softly tinted page backgrounds use illustrative stock images; they do not depict this clinic or its clients. Local copies are used so the pages do not need to fetch images from a third-party host at runtime. The background layers use subtle overlays to keep text readable. Photos are used under the [Unsplash License](https://unsplash.com/license) and [Pexels License](https://www.pexels.com/license/):
 
 - Speech Therapy: [source image](https://images.unsplash.com/photo-1544717305-2782549b5136)
 - Oral Placement Therapy: [source image](https://www.pexels.com/photo/man-showing-posters-to-girl-holding-plush-toy-7447271/)

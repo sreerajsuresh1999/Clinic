@@ -44,9 +44,92 @@ if (menuToggle && navigation) {
   });
 }
 
+const siteHeader = document.querySelector(".site-header");
+const backToTop = document.createElement("a");
+backToTop.className = "back-to-top";
+backToTop.href = "#main";
+backToTop.setAttribute("aria-label", "Back to top");
+backToTop.textContent = "↑";
+backToTop.hidden = true;
+document.body.append(backToTop);
+
+const syncScrollState = () => {
+  const isScrolled = window.scrollY > 24;
+  siteHeader?.classList.toggle("is-scrolled", isScrolled);
+  backToTop.hidden = window.scrollY < 420;
+};
+
+window.addEventListener("scroll", syncScrollState, { passive: true });
+syncScrollState();
+
+if (navigation && "IntersectionObserver" in window) {
+  const sectionLinks = Array.from(navigation.querySelectorAll('a[href^="#"]'))
+    .map((link) => {
+      const target = document.querySelector(link.getAttribute("href"));
+      return target instanceof HTMLElement ? { link, target } : null;
+    })
+    .filter((entry) => entry !== null);
+  const visibleSections = new Set();
+
+  if (sectionLinks.length) {
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) visibleSections.add(entry.target);
+        else visibleSections.delete(entry.target);
+      });
+
+      const activeSection = sectionLinks
+        .map(({ link, target }) => ({ link, target, distance: Math.abs(target.getBoundingClientRect().top) }))
+        .filter(({ target }) => visibleSections.has(target))
+        .sort((first, second) => first.distance - second.distance)[0];
+
+      sectionLinks.forEach(({ link }) => link.removeAttribute("aria-current"));
+      activeSection?.link.setAttribute("aria-current", "location");
+    }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
+
+    sectionLinks.forEach(({ target }) => sectionObserver.observe(target));
+  }
+}
+
 const year = document.querySelector("#current-year");
 if (year) {
   year.textContent = String(new Date().getFullYear());
+}
+
+const typingTarget = document.querySelector(".hero-typing[data-typing-words]");
+const reducedMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+if (typingTarget instanceof HTMLElement && !reducedMotionPreference.matches) {
+  const words = (typingTarget.dataset.typingWords || "").split("|").filter(Boolean);
+
+  if (words.length > 1) {
+    let wordIndex = 0;
+    let characterIndex = words[0].length;
+    let isDeleting = true;
+
+    const typeNextCharacter = () => {
+      const currentWord = words[wordIndex];
+      if (isDeleting) {
+        characterIndex -= 1;
+        typingTarget.textContent = currentWord.slice(0, characterIndex);
+      } else {
+        characterIndex += 1;
+        typingTarget.textContent = currentWord.slice(0, characterIndex);
+      }
+
+      if (isDeleting && characterIndex === 0) {
+        isDeleting = false;
+        wordIndex = (wordIndex + 1) % words.length;
+        window.setTimeout(typeNextCharacter, 260);
+      } else if (!isDeleting && characterIndex === currentWord.length) {
+        isDeleting = true;
+        window.setTimeout(typeNextCharacter, 1500);
+      } else {
+        window.setTimeout(typeNextCharacter, isDeleting ? 48 : 92);
+      }
+    };
+
+    window.setTimeout(typeNextCharacter, 1500);
+  }
 }
 
 const whatsappNumber = document.querySelector('meta[name="clinic-whatsapp"]')?.getAttribute("content")?.trim();
@@ -55,6 +138,39 @@ if (whatsappNumber && /^\d{8,15}$/.test(whatsappNumber) && whatsappLink instance
   const greeting = encodeURIComponent("Hello, I’d like to ask about your speech therapy services. Please let me know how to get started.");
   whatsappLink.href = `https://wa.me/${whatsappNumber}?text=${greeting}`;
   whatsappLink.hidden = false;
+}
+
+if (whatsappNumber && /^\d{8,15}$/.test(whatsappNumber)) {
+  const quickContact = document.createElement("div");
+  quickContact.className = "quick-contact";
+  quickContact.setAttribute("aria-label", "Quick clinic contact");
+
+  const quickWhatsapp = document.createElement("a");
+  quickWhatsapp.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hello, I’d like to ask about your services.")}`;
+  quickWhatsapp.target = "_blank";
+  quickWhatsapp.rel = "noopener noreferrer";
+  quickWhatsapp.setAttribute("aria-label", "Start a WhatsApp conversation");
+  const whatsappIcon = document.createElement("span");
+  whatsappIcon.className = "quick-contact-icon";
+  whatsappIcon.setAttribute("aria-hidden", "true");
+  whatsappIcon.textContent = "↗";
+  const whatsappLabel = document.createElement("span");
+  whatsappLabel.textContent = "WhatsApp";
+  quickWhatsapp.append(whatsappIcon, whatsappLabel);
+
+  const quickCall = document.createElement("a");
+  quickCall.href = `tel:+${whatsappNumber}`;
+  quickCall.setAttribute("aria-label", "Call the clinic");
+  const callIcon = document.createElement("span");
+  callIcon.className = "quick-contact-icon";
+  callIcon.setAttribute("aria-hidden", "true");
+  callIcon.textContent = "☎";
+  const callLabel = document.createElement("span");
+  callLabel.textContent = "Call";
+  quickCall.append(callIcon, callLabel);
+
+  quickContact.append(quickWhatsapp, quickCall);
+  document.body.append(quickContact);
 }
 
 const instagramProfile = document.querySelector('meta[name="clinic-instagram"]')?.getAttribute("content")?.trim();
@@ -95,6 +211,39 @@ topicTabs.forEach((tab, index) => {
     activateTopicTab(topicTabs[nextIndex], true);
   });
 });
+
+const photoLightbox = document.querySelector("#photo-lightbox");
+if (photoLightbox instanceof HTMLDialogElement) {
+  const lightboxImage = photoLightbox.querySelector(".photo-lightbox-image");
+  const lightboxCaption = photoLightbox.querySelector(".photo-lightbox-caption");
+  const lightboxClose = photoLightbox.querySelector(".lightbox-close");
+  let lastGalleryTrigger = null;
+
+  if (lightboxImage instanceof HTMLImageElement && lightboxCaption instanceof HTMLElement && lightboxClose instanceof HTMLButtonElement) {
+    document.querySelectorAll("[data-gallery-open]").forEach((trigger) => {
+      trigger.addEventListener("click", () => {
+        const sourceImage = trigger.querySelector("img");
+        if (!(sourceImage instanceof HTMLImageElement)) return;
+
+        lastGalleryTrigger = trigger instanceof HTMLElement ? trigger : null;
+        lightboxImage.src = sourceImage.currentSrc || sourceImage.src;
+        lightboxImage.alt = sourceImage.alt;
+        lightboxCaption.textContent = trigger.closest("figure")?.querySelector("figcaption")?.textContent?.trim() || sourceImage.alt;
+        photoLightbox.showModal();
+        lightboxClose.focus();
+      });
+    });
+
+    lightboxClose.addEventListener("click", () => photoLightbox.close());
+    photoLightbox.addEventListener("click", (event) => {
+      if (event.target === photoLightbox) photoLightbox.close();
+    });
+    photoLightbox.addEventListener("close", () => {
+      lastGalleryTrigger?.focus();
+      lastGalleryTrigger = null;
+    });
+  }
+}
 
 document.querySelectorAll("[data-carousel]").forEach((carousel) => {
   const track = carousel.querySelector("[data-carousel-track]");
@@ -247,7 +396,7 @@ document.querySelectorAll("[data-carousel]").forEach((carousel) => {
   startAutoplay();
 });
 
-const revealTargets = document.querySelectorAll(".section-heading, .service-card, .journey-card, .approach-quote, .contact-panel");
+const revealTargets = document.querySelectorAll(".section-heading, .service-card, .journey-card, .approach-quote, .contact-panel, .development-card, .gallery-card, .topic-explorer");
 if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const revealObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
